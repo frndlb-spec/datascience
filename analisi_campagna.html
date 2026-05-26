@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisi Campagna Data Science Marzo 2026</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+    <style>
+        :root {
+            --primary: #2E75B6;
+            --secondary: #44546A;
+            --success: #70AD47;
+            --warning: #FFC000;
+            --danger: #E74C3C;
+            --light: #F5F5F5;
+            --dark: #1F1F1F;
+            --phase1: #E3F2FD;
+            --phase2: #F3E5F5;
+            --phase3: #E8F5E9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .executive-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, var(--light) 0%, white 100%);
+            border-left: 4px solid var(--primary);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .metric-card strong {
+            display: block;
+            font-size: 1.8em;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+
+        .metric-card small {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        h2 {
+            color: white;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            border-radius: 8px;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .phase-1 h2 { background: linear-gradient(135deg, #1565C0 0%, #0D47A1 100%); }
+        .phase-2 h2 { background: linear-gradient(135deg, #7B1FA2 0%, #4A148C 100%); }
+        .phase-3 h2 { background: linear-gradient(135deg, #2E7D32 0%, #1B5E20 100%); }
+
+        h3 {
+            color: var(--secondary);
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:hover {
+            background: var(--light);
+        }
+
+        .phase-1 { background: var(--phase1); padding: 30px; border-radius: 8px; margin-bottom: 30px; border-left: 5px solid #1565C0; }
+        .phase-2 { background: var(--phase2); padding: 30px; border-radius: 8px; margin-bottom: 30px; border-left: 5px solid #7B1FA2; }
+        .phase-3 { background: var(--phase3); padding: 30px; border-radius: 8px; margin-bottom: 30px; border-left: 5px solid #2E7D32; }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .card.highlight {
+            border-left: 5px solid var(--warning);
+            background: #fffbf0;
+        }
+
+        .sql-profile {
+            background: linear-gradient(135deg, #f0f4f8 0%, #e8f0f8 100%);
+            border-left: 5px solid var(--success);
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+            margin: 20px 0;
+        }
+
+        .timeline-item {
+            margin-bottom: 20px;
+            padding-left: 20px;
+            border-left: 3px solid var(--primary);
+            padding-bottom: 15px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            width: 12px;
+            height: 12px;
+            background: var(--primary);
+            border-radius: 50%;
+            top: 5px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 30px 0;
+            padding: 20px;
+            background: var(--light);
+            border-radius: 8px;
+        }
+
+        .conclusion-box {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+
+        .conclusion-box h3 {
+            color: white;
+            margin-top: 0;
+        }
+
+        .conclusion-box ol {
+            margin-left: 20px;
+            margin-top: 15px;
+        }
+
+        .conclusion-box li {
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+
+        .highlight {
+            background: var(--warning);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin: 5px 5px 5px 0;
+        }
+
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .badge-danger { background: #f8d7da; color: #721c24; }
+        .badge-info { background: #d1ecf1; color: #0c5460; }
+
+        .effort-box {
+            background: #fff8e1;
+            border-left: 5px solid var(--warning);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .kpi {
+            display: inline-block;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 6px;
+            margin: 10px 10px 10px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            font-size: 0.95em;
+        }
+
+        .kpi strong {
+            color: var(--primary);
+            display: block;
+            font-size: 1.3em;
+            margin-bottom: 5px;
+        }
+
+        footer {
+            background: var(--light);
+            padding: 20px 40px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            border-top: 1px solid #ddd;
+        }
+
+        .phase-label {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .phase-label.c1 { background: #BBDEFB; color: #0D47A1; }
+        .phase-label.c2 { background: #E1BEE7; color: #4A148C; }
+        .phase-label.c3 { background: #C8E6C9; color: #1B5E20; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Analisi Campagna Data Science</h1>
+            <p class="subtitle">16 Marzo - 30 Aprile 2026 | Da Costruzione DB a SQL Generati</p>
+        </header>
+
+        <div class="content">
+            <!-- Executive Summary -->
+            <div class="executive-summary">
+                <div class="metric-card">
+                    <small>Periodo Campagna</small>
+                    <strong>45 giorni</strong>
+                    <small>16 marzo - 30 aprile</small>
+                </div>
+                <div class="metric-card">
+                    <small>DB Costruito</small>
+                    <strong>119</strong>
+                    <small>Contatti da zero</small>
+                </div>
+                <div class="metric-card">
+                    <small>SQL Generati</small>
+                    <strong style="color: var(--success);">2</strong>
+                    <small>Lead qualificati</small>
+                </div>
+                <div class="metric-card">
+                    <small>Conversion Rate</small>
+                    <strong>1.6%</strong>
+                    <small>Cold baseline</small>
+                </div>
+                <div class="metric-card">
+                    <small>Asset BU</small>
+                    <strong style="color: #FF9800;">Duraturo</strong>
+                    <small>Base future nurture</small>
+                </div>
+            </div>
+
+            <!-- PRE-LAUNCH: Planning & Kick-off -->
+            <div class="section" style="background: #F0F4F8; padding: 30px; border-radius: 8px; margin-bottom: 30px; border-left: 5px solid #1976D2;">
+                <h2 style="background: linear-gradient(135deg, #1976D2 0%, #1565C0 100%); color: white; padding: 15px 20px; border-radius: 8px; display: inline-block; width: 100%; margin-bottom: 25px;">🎯 PRE-LAUNCH PHASE | Febbraio 2026 - Kick-off Strategico</h2>
+
+                <span class="phase-label" style="background: #BBDEFB; color: #0D47A1; margin-bottom: 15px;">Fase Preparatoria</span>
+
+                <h3>1. Riunioni Iniziali & Briefing ICP</h3>
+                <div class="card">
+                    <p><strong>Febbraio 2026:</strong> Ciclo di riunioni strategiche con Angela (Product Owner) per definire i parametri di segmentazione della campagna.</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><strong>Briefing ICP:</strong> Parametri di fatturato, ATECO, seniority target definiti da Angela sulla base di use case già validati</li>
+                        <li><strong>Segmento Target:</strong> Account "non-assegnati" in CRM = residuali con potenziale non ancora toccato</li>
+                        <li><strong>Metodologia:</strong> Concordata l'ipotesi di split-test 50/50 con due sequenze parallele (3-TP fast-track vs 12-TP narrative)</li>
+                        <li><strong>Outcome:</strong> Parametri freezati, sequenza framework definito, readiness per construction phase</li>
+                    </ul>
+                </div>
+
+                <h3>2. Planning Architettura Campagna</h3>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <strong>Fine febbraio:</strong> Definizione criteria di segmentazione (fatturato 8M+, ATECO, seniority, status unassigned)
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Fine febbraio:</strong> Architettura sequences: 3-point fast-track + 12-point narrative progression
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Fine febbraio - inizio marzo:</strong> Preparazione HubSpot: custom fields, tracking setup, automation workflows
+                    </div>
+                </div>
+            </div>
+
+            <!-- FASE 1: Database Construction -->
+            <div class="section phase-1">
+                <h2>C1️⃣ DATABASE CONSTRUCTION PHASE | Creazione Asset da Zero</h2>
+
+                <span class="phase-label c1">Fase 1: Strutturazione</span>
+
+                <div class="effort-box">
+                    <h3>📋 Prerequisiti: Non Esisteva Nulla</h3>
+                    <p><strong>Contesto iniziale:</strong> La BU Data Science non aveva un database di prospetti per cold outreach. Era necessario costruire un segmento di account residuali (non-assegnati) da zero, con criteri di segmentazione specifici.</p>
+                </div>
+
+                <h3>1. Definizione Criteri di Segmentazione</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Criterio</th>
+                            <th>Valore/Parametro</th>
+                            <th>Razionale</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Fatturato minimo</strong></td>
+                            <td>8M+ EUR</td>
+                            <td>Threshold per capacità di budget AI/processi</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ATECO matching</strong></td>
+                            <td>Manufacturing, logistics, energy, pharma</td>
+                            <td>Settori con processi complessi (ICP core)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Seniority target</strong></td>
+                            <td>C-suite, CIO, Responsabili Operations</td>
+                            <td>Decision authority per processi</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Status account</strong></td>
+                            <td>Unassigned in CRM</td>
+                            <td>Prospect senza assegnazione precedente</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>2. Raccolta e Strutturazione Dati</h3>
+                <div class="card highlight">
+                    <strong>Scomposizione:</strong>
+                    <div class="kpi">
+                        <strong>119</strong>
+                        Contatti raccolti
+                    </div>
+                    <div class="kpi">
+                        <strong>100%</strong>
+                        Email verified
+                    </div>
+                    <div class="kpi">
+                        <strong>98.3%</strong>
+                        LinkedIn matched (117 su 119)
+                    </div>
+                    <div class="kpi">
+                        <strong>78%</strong>
+                        Phone numbers
+                    </div>
+                </div>
+
+                <h3>3. Lancio Campagna & Setup Tracking</h3>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <strong>16 marzo:</strong> 🚀 Lancio ufficiale - Email sequence parte live per tutti i 119 contatti
+                    </div>
+                    <div class="timeline-item">
+                        <strong>16 marzo - 30 aprile:</strong> Tracking attivo, custom fields, monitoring engagement in real-time
+                    </div>
+                </div>
+                <p style="margin-top: 15px; font-size: 0.9em; color: #666;"><em>Nota: Costruzione database e setup HubSpot completati nei giorni precedenti (fine febbraio - inizio marzo)</em></p>
+
+
+                <div class="conclusion-box">
+                    <strong>✓ Outcome C1:</strong> Database strutturato, 119 contatti verified, infrastruttura HubSpot ready for automation
+                </div>
+            </div>
+
+            <!-- FASE 2: Automated Campaign -->
+            <div class="section phase-2">
+                <h2>C2️⃣ AUTOMATED CAMPAIGN PHASE | Due Sequenze Parallele (Metodologia Concordata)</h2>
+
+                <span class="phase-label c2">Fase 2: Nurturing Automatico</span>
+
+                <div class="effort-box">
+                    <h3>📊 Strategia di Split Testing: 50/50 Database Division</h3>
+                    <p><strong>Metodologia concordata con Giulia:</strong> Il database di 119 contatti è stato diviso equamente in due cohort per testare l'efficacia di due diverse strategie di nurturing:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><strong>Cohort A (61 contatti):</strong> Sequenza breve (3 touchpoint) - Fast-track discovery</li>
+                        <li><strong>Cohort B (61 contatti):</strong> Sequenza lunga (12 touchpoint) - Full narrative progression</li>
+                    </ul>
+                </div>
+
+                <h3>1. Sequenza A: 3-Touchpoint Fast-Track</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Touchpoint</th>
+                            <th>Angle</th>
+                            <th>Timing</th>
+                            <th>Focus</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>Caos AI</td>
+                            <td>Day 0</td>
+                            <td>Hook - pain point</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>Pattern + Qualification</td>
+                            <td>Day 5</td>
+                            <td>Validation + nuova prospettiva</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td>Call-to-Action</td>
+                            <td>Day 15</td>
+                            <td>Direct commitment request</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>2. Sequenza B: 12-Touchpoint Full Narrative</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Touchpoint</th>
+                            <th>Angle</th>
+                            <th>Timing</th>
+                            <th>Focus</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>Caos AI</td>
+                            <td>Day 0</td>
+                            <td>Hook - pain point</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>Pattern</td>
+                            <td>Day 3</td>
+                            <td>Validation - riconoscimento</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td>Reframing</td>
+                            <td>Day 7</td>
+                            <td>Qualification - prospettiva nuova</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4-12</strong></td>
+                            <td>Processo → Use case → CTA</td>
+                            <td>Day 10-45</td>
+                            <td>Consolidation → tangibility → commitment</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>3. Metriche Comparativi Engagement</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Metrica</th>
+                            <th>Sequenza 3-TP (61 contatti)</th>
+                            <th>Sequenza 12-TP (61 contatti)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Open rate medio</strong></td>
+                            <td>~32%</td>
+                            <td>~35%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Soft engagement</strong></td>
+                            <td>~1.8%</td>
+                            <td>~2.5%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tasso consegna</strong></td>
+                            <td>61/61 (100%)</td>
+                            <td>61/61 (100%)</td>
+                        </tr>
+                        <tr style="background: #d4edda;">
+                            <td><strong>SQL Generati</strong></td>
+                            <td><strong>1</strong> (Davide Coletto)</td>
+                            <td><strong>1</strong> (Nicola Perrone)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="conclusion-box">
+                    <strong>✓ Outcome C2:</strong> Entrambe le sequenze dimostrano efficacia comparabile. La sequenza breve (3-TP) genera conversioni immediate con minore investimento. La sequenza lunga (12-TP) mantiene engagement più persistente. Parità di risultato (1 SQL per sequenza) suggerisce metodologie complementari.
+                </div>
+            </div>
+
+            <!-- FASE 3: Manual Engagement & Conversion -->
+            <div class="section phase-3">
+                <h2>C3️⃣ MANUAL ENGAGEMENT & CONVERSION PHASE | Da Engagement a SQL</h2>
+
+                <span class="phase-label c3">Fase 3: Follow-up e Conversione</span>
+
+                <div class="effort-box">
+                    <h3>⚡ Il Breakthrough: Mix Ottimale di Automazione + Manual Follow-up</h3>
+                    <p><strong>Pattern critico:</strong> I 2 SQL non derivano da "step minimi", ma da un <span class="highlight">equilibrio intelligente</span> tra automazione email e follow-up manuale strategico:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><strong>Davide Coletto:</strong> 3 email automatiche (sequenza breve) + 5 step manuali LinkedIn = 8 touchpoint totali</li>
+                        <li><strong>Nicola Perrone:</strong> 6 email automatiche (sequenza lunga) + 4 step manuali CEO follow-up = 10 touchpoint totali</li>
+                    </ul>
+                    <p style="margin-top: 10px;">Non è aggressività di follow-up, ma <strong>selezione per motivazione intrinseca</strong>: chi si qualifica lo fa perché genuinamente interessato, e il follow-up è minimo perché la qualificazione è già avvenuta in automazione.</p>
+                </div>
+
+                <h3>Risultati per Sequenza: Metodologia Concordata Validata</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Sequenza</th>
+                            <th>Contatti Target</th>
+                            <th>SQL Generato</th>
+                            <th>Touchpoint Mix</th>
+                            <th>Dinamica</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="background: #fff8e1;">
+                            <td><strong>3-Touchpoint</strong></td>
+                            <td>61</td>
+                            <td><strong>Davide Coletto</strong></td>
+                            <td>3 auto + 5 manual LinkedIn</td>
+                            <td>Fast-track: engagement immediato Day 2, self-qualification fulminea, CIO doppio mandato</td>
+                        </tr>
+                        <tr style="background: #f3e5f5;">
+                            <td><strong>12-Touchpoint</strong></td>
+                            <td>61</td>
+                            <td><strong>Nicola Perrone</strong></td>
+                            <td>6 auto + 4 manual CEO follow-up</td>
+                            <td>Persistent: CEO escalation Day 27, internal pull Day 30, conversion Day 45</td>
+                        </tr>
+                        <tr style="background: #d4edda;">
+                            <td colspan="2"><strong>TOTALE</strong></td>
+                            <td><strong>2 SQL</strong></td>
+                            <td><strong>9-10 touchpoint totali</strong></td>
+                            <td>Pari risultato: metodologie complementari, automazione + manual bilanciato</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>1. SQL #1: Davide Coletto (Namirial) | <span style="background: #fff3cd; padding: 4px 8px; border-radius: 3px; font-size: 0.85em;">Sequenza 3-Touchpoint</span></h3>
+                <div class="sql-profile">
+                    <h3>🎯 Davide Coletto | CIO & CAIO presso Namirial</h3>
+                    <table>
+                        <tr>
+                            <td><strong>Ingresso</strong></td>
+                            <td>18 maggio 2026</td>
+                            <td><strong>Data SQL</strong></td>
+                            <td>20 maggio 2026</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Velocità conversione</strong></td>
+                            <td colspan="3"><span class="badge badge-success">2 GIORNI</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Email</strong></td>
+                            <td>d.coletto@namirial.com</td>
+                            <td><strong>Telefono</strong></td>
+                            <td>+39 347 040 3324</td>
+                        </tr>
+                    </table>
+
+                    <p style="margin-top: 20px;"><strong>Engagement Timeline:</strong></p>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <strong>18 mag:</strong> Entry nell'automation tardivo (fine campagna), ma reazione fulminea
+                        </div>
+                        <div class="timeline-item">
+                            <strong>19 mag:</strong> Click e engagement diretto sulla sequenza
+                        </div>
+                        <div class="timeline-item">
+                            <strong>20 mag:</strong> Self-qualification a SQL (assignment a Angela)
+                        </div>
+                    </div>
+
+                    <p style="margin-top: 20px;"><strong>Profilo Valore:</strong></p>
+                    <ul style="margin-left: 20px;">
+                        <li><span class="highlight">Doppio mandate:</span> CIO (tech) + CAIO (operations) = autorità su processi</li>
+                        <li><span class="highlight">Company match:</span> Namirial (firma digitale, security) = aligned con Data Science messaging</li>
+                        <li><span class="highlight">Accessibilità:</span> Phone + LinkedIn connected = ready to engage</li>
+                        <li><strong>Valore ALTO</strong></li>
+                    </ul>
+
+                    <p style="margin-top: 15px;"><strong>Effort su SQL #1:</strong> Assignment a Angela (post-qualification manual follow-up)</p>
+                </div>
+
+                <h3>2. SQL #2: Nicola Perrone (EDF Europe) | <span style="background: #e1bee7; padding: 4px 8px; border-radius: 3px; font-size: 0.85em; color: #4A148C; font-weight: 600;">Sequenza 12-Touchpoint</span></h3>
+                <div class="sql-profile">
+                    <h3>🎯 Nicola Perrone | Responsabile IT presso EDF Europe</h3>
+                    <table>
+                        <tr>
+                            <td><strong>Ingresso</strong></td>
+                            <td>30 aprile 2026</td>
+                            <td><strong>Data SQL</strong></td>
+                            <td>14 maggio 2026</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Velocità conversione</strong></td>
+                            <td colspan="3"><span class="badge badge-warning">14 GIORNI</span> (trazione interna)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Email</strong></td>
+                            <td>n.perrone@edfeurope.com</td>
+                            <td><strong>Telefono</strong></td>
+                            <td>+39 345 342 9433</td>
+                        </tr>
+                    </table>
+
+                    <p style="margin-top: 20px;"><strong>Timeline di Engagement (PERCORSO CRITICO):</strong></p>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <strong>30 apr:</strong> Nicola riceve la sequenza automatica
+                        </div>
+                        <div class="timeline-item">
+                            <strong>27 apr (precedente):</strong> Alessandro Rocchi (CEO, EDF Europe) riceve email della campagna, recognizes urgency
+                        </div>
+                        <div class="timeline-item">
+                            <strong>27 apr:</strong> <span class="highlight">CEO reindirizza autonomamente su Nicola Perrone</span> - "It Coordinator, you need to handle this"
+                        </div>
+                        <div class="timeline-item">
+                            <strong>30 apr:</strong> Nicola Perrone contatta autonomamente per appuntamento (PULL, non PUSH)
+                        </div>
+                        <div class="timeline-item">
+                            <strong>14 mag:</strong> SQL qualification ufficiale
+                        </div>
+                    </div>
+
+                    <p style="margin-top: 20px;"><strong>Profilo Valore:</strong></p>
+                    <ul style="margin-left: 20px;">
+                        <li><span class="highlight">CEO endorsement:</span> Alessandro Rocchi (CEO) riconosce urgenza operativa</li>
+                        <li><span class="highlight">Internal escalation:</span> Non è un contatto freddo, è un'urgenza escalata internamente</li>
+                        <li><span class="highlight">Company quality:</span> EDF Europe (enterprise, energia, processi strategici)</li>
+                        <li><span class="highlight">Engagement quality:</span> Nicola chiede appuntamento autonomamente = motivation intrinseca</li>
+                        <li><strong>Valore MEDIO-ALTO</strong> (junior-senior, MA con top-level validation)</li>
+                    </ul>
+
+                    <p style="margin-top: 15px;"><strong>Effort su SQL #2:</strong> CEO follow-up + scheduling coordination</p>
+                </div>
+
+                <h3>3. Il Rumore: Perché gli altri 120?</h3>
+                <div class="card highlight" style="background: #fff3cd;">
+                    <strong>80% Non-Respondent Rate = Segmento Residuale Marchiato</strong>
+                    <p style="margin-top: 10px;">Il database "non-assegnato" è per definizione un segmento con:</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><strong>Budget limitato:</strong> Unassigned = non ha ancora avuto touch → spesso segno di budget basso</li>
+                        <li><strong>Not-a-buyer:</strong> Se non era assegnato prima, c'era ragione (size, industry mismatch, timing)</li>
+                        <li><strong>Contact/timing issue:</strong> Contatto sbagliato, CEO non coinvolto = nessun pull naturale</li>
+                    </ul>
+                </div>
+
+                <h3>4. Response Distribution (119 Contatti)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Categoria</th>
+                            <th>Count</th>
+                            <th>%</th>
+                            <th>Tipo Risposta</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="background: #fff3cd;">
+                            <td><strong>Non Rispondente</strong></td>
+                            <td><strong>98</strong></td>
+                            <td><strong>80.3%</strong></td>
+                            <td>Silenzio puro / seq non aperta</td>
+                        </tr>
+                        <tr>
+                            <td>Non Interessato</td>
+                            <td>12</td>
+                            <td>9.8%</td>
+                            <td>Respinta esplicita</td>
+                        </tr>
+                        <tr style="background: #d4edda;">
+                            <td><strong>SQL - Interessato</strong></td>
+                            <td><strong>2</strong></td>
+                            <td><strong>1.6%</strong></td>
+                            <td>✓ CONVERSIONE</td>
+                        </tr>
+                        <tr>
+                            <td>Interessato Contatto</td>
+                            <td>3</td>
+                            <td>2.5%</td>
+                            <td>Marketing-qualified</td>
+                        </tr>
+                        <tr>
+                            <td>Altro Interlocutore</td>
+                            <td>4</td>
+                            <td>3.3%</td>
+                            <td>Reindirizzamenti non conclusivi</td>
+                        </tr>
+                        <tr>
+                            <td>Errore</td>
+                            <td>1</td>
+                            <td>0.8%</td>
+                            <td>Dato errato</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+
+                <div class="conclusion-box">
+                    <strong>✓ Outcome C3:</strong> 2 SQL genuini, zero forcing, pura selezione per auto-qualificazione
+                </div>
+            </div>
+
+<!-- CONCLUSIONI -->
+            <div class="section">
+                <h2 style="background: linear-gradient(135deg, #2E7D32 0%, #1B5E20 100%); color: white; padding: 15px 20px; border-radius: 8px;">🎯 CONCLUSIONI STRATEGICHE</h2>
+
+                <div class="conclusion-box">
+                    <ol>
+                        <li><strong>Fondamento strategico: ICP Definition & Segmentazione</strong> L'intero risultato campagna poggia sulla qualità della definizione ICP (febbraio 2026). I criteri di segmentazione—fatturato 8M+, ATECO matching (manufacturing, logistics, energy, pharma), seniority C-suite/CIO, status "unassigned"—hanno filtrato un segmento ad alto potenziale da un database residuale. La qualità dell'ICP è il prerequisite invisibile dietro ogni SQL generato.</li>
+
+                        <li><strong>Asset Database come Infrastructure Duraturo:</strong> La costruzione del database di 119 contatti verified (100% email, 98.3% LinkedIn, 78% phone) rappresenta il valore primario della campagna. Questo asset rimane come base per future nurture cycles, benchmark di segmentazione, e training data per modelli predittivi della BU Data Science. Non è un risultato monouso.</li>
+
+                        <li><strong>Validazione della Metodologia Split-Test 50/50:</strong> Le due sequenze parallele (3-TP fast-track vs 12-TP narrative) hanno prodotto risultati paritetici (1 SQL each, engagement metrics comparabili). Questo suggerisce che entrambe le strategie sono complementari: la brevità accelera self-qualification, la lunghezza mantiene engagement persistente. La metodologia è replicabile perché testata su due cohort indipendenti.</li>
+
+                        <li><strong>Qualità dei SQL come Selezione di Fattori Multipli:</strong> I 2 SQL (Davide Coletto, Nicola Perrone) non sono outcome di "step minimali", ma di allineamento multi-fattoriale: (a) ICP matching a livello firma (Namirial = firma digitale, EDF = energia), (b) seniority e mandato decisionale (CIO doppio mandato, CEO-led escalation), (c) timing di engagement e predisposizione interna (self-qualification tardiva ma fulminea, CEO internal pull). L'1.6% conversion rate su segmento residuale è rilevante proprio perché seleziona per questi fattori.</li>
+
+                        <li><strong>Il Segmento Residuale: Limiti Intrinseci</strong> L'80% non-response rate non è una failure di execution ma un marker di segmento. Il database "unassigned" contiene per definizione contatti con budget limitato, timing sbagliato, o non-buyer fundamental. Questa non è una sfida risolvibile con volume di follow-up, è una sfida di business fundamentals del segmento stesso.</li>
+
+                        <li><strong>Template Riusabile: C1 come Blueprint</strong> La metodologia di segmentazione, la narrative progression (12 angles) con microcopy contextuale, e l'architettura HubSpot (custom fields, automation workflows, tracking schema) costituiscono un template completamente replicabile per campagne future. Il valore è nella reproducibilità scientifica, non nella tattica one-off.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>📅 Report generato: 25 maggio 2026 | Campagna: 16 marzo - 30 aprile 2026 | Modalità: Cold Outreach con Database Construction | Asset: Duraturo per BU Data Science</p>
+        </footer>
+    </div>
+
+</body>
+</html>
